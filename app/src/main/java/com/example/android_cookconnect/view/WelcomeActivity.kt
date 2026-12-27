@@ -2,7 +2,6 @@ package com.example.android_cookconnect.view
 
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
@@ -166,7 +165,8 @@ fun WelcomeBody() {
         // Get Started Button
         Button(
             onClick = {
-                Toast.makeText(context, "Sign Up screen coming next", Toast.LENGTH_SHORT).show()
+                val intent = Intent(context, RegistrationActivity::class.java)
+                context.startActivity(intent)
             },
             modifier = Modifier
                 .fillMaxWidth()

@@ -29,6 +29,18 @@
             android:label="@string/title_activity_login"
             android:theme="@style/Theme.Android_CookConnect"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.RegistrationActivity"
+            android:exported="false"
+            android:label="@string/title_activity_registration"
+            android:theme="@style/Theme.Android_CookConnect"
+            android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.ForgetPasswordActivity"
+            android:exported="false"
+            android:label="@string/title_activity_forget_password"
+            android:theme="@style/Theme.Android_CookConnect"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>

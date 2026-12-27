@@ -1,5 +1,6 @@
 package com.example.android_cookconnect.view
 
+import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
@@ -269,7 +270,8 @@ fun LoginBody() {
                         fontWeight = FontWeight.SemiBold,
                         color = primaryDark,
                         modifier = Modifier.clickable {
-                            Toast.makeText(context, "Forgot password clicked", Toast.LENGTH_SHORT).show()
+                            val intent = Intent(context, ForgetPasswordActivity::class.java)
+                            context.startActivity(intent)
                         }
                     )
                 }
@@ -324,7 +326,8 @@ fun LoginBody() {
                 fontWeight = FontWeight.Bold,
                 color = primaryDark,
                 modifier = Modifier.clickable {
-                    Toast.makeText(context, "Sign Up clicked", Toast.LENGTH_SHORT).show()
+                    val intent = Intent(context, RegistrationActivity::class.java)
+                    context.startActivity(intent)
                 }
             )
         }
