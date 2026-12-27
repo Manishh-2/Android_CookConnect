@@ -174,7 +174,7 @@ fun RegistrationBody() {
                     onValueChange = { fullName = it },
                     placeholder = {
                         Text(
-                            text = "Jane Doe",
+                            text = "Manish Maharjan",
                             fontFamily = FontFamily.Serif,
                             color = textMuted
                         )
