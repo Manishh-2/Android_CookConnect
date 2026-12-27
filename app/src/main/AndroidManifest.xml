@@ -12,9 +12,9 @@
         android:supportsRtl="true"
         android:theme="@style/Theme.Android_CookConnect">
         <activity
-            android:name=".view.LoginActivity"
+            android:name=".view.WelcomeActivity"
             android:exported="true"
-            android:label="@string/title_activity_login"
+            android:label="@string/title_activity_welcome"
             android:theme="@style/Theme.Android_CookConnect"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
@@ -23,6 +23,12 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <activity
+            android:name=".view.LoginActivity"
+            android:exported="true"
+            android:label="@string/title_activity_login"
+            android:theme="@style/Theme.Android_CookConnect"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
