@@ -1,5 +1,6 @@
 package com.example.android_cookconnect.view
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -85,6 +86,7 @@ class LoginActivity : ComponentActivity() {
 @Composable
 fun LoginBody() {
     val context = LocalContext.current
+    val activity = context as? Activity
     val isPreview = LocalInspectionMode.current
 
     val userViewModel = remember(isPreview) {
@@ -314,7 +316,9 @@ fun LoginBody() {
                                         }
                                         apply()
                                     }
-                                    // TODO: Navigate to DashboardActivity once home screen is created
+                                    val intent = Intent(context, HomeActivity::class.java)
+                                    context.startActivity(intent)
+                                    activity?.finish()
                                 }
                             }
                         }

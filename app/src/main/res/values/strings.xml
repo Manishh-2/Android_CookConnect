@@ -4,5 +4,6 @@
     <string name="title_activity_login">Log In</string>
     <string name="title_activity_registration">Sign Up</string>
     <string name="title_activity_forget_password">Forgot Password</string>
+    <string name="title_activity_home">Home</string>
     <string name="title_activity_main">MainActivity</string>
 </resources>

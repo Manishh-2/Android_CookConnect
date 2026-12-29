@@ -43,6 +43,12 @@
             android:label="@string/title_activity_forget_password"
             android:theme="@style/Theme.Android_CookConnect"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".view.HomeActivity"
+            android:exported="true"
+            android:label="@string/title_activity_home"
+            android:theme="@style/Theme.Android_CookConnect"
+            android:windowSoftInputMode="adjustResize" />
     </application>
 
 </manifest>
