@@ -37,6 +37,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +46,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -55,6 +57,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.android_cookconnect.R
+import com.example.android_cookconnect.repository.UserRepoImpl
 import com.example.android_cookconnect.view.ui.theme.brandSoft
 import com.example.android_cookconnect.view.ui.theme.canvasBg
 import com.example.android_cookconnect.view.ui.theme.cardBorder
@@ -66,6 +69,7 @@ import com.example.android_cookconnect.view.ui.theme.surfaceSubtle
 import com.example.android_cookconnect.view.ui.theme.textDark
 import com.example.android_cookconnect.view.ui.theme.textMuted
 import com.example.android_cookconnect.view.ui.theme.textSecondary
+import com.example.android_cookconnect.viewmodel.UserViewModel
 
 class ForgetPasswordActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,6 +85,12 @@ class ForgetPasswordActivity : ComponentActivity() {
 fun ForgetPasswordBody() {
     val context = LocalContext.current
     val activity = context as? Activity
+    val isPreview = LocalInspectionMode.current
+
+    val userViewModel = remember(isPreview) {
+        if (isPreview) null else UserViewModel(UserRepoImpl())
+    }
+    val loading = userViewModel?.loading?.observeAsState(initial = false)?.value ?: false
 
     var email by remember { mutableStateOf("") }
 
@@ -212,9 +222,15 @@ fun ForgetPasswordBody() {
                         if (email.isBlank()) {
                             Toast.makeText(context, "Please enter your email address", Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "Reset code sent to ${email.trim()}", Toast.LENGTH_SHORT).show()
+                            userViewModel?.forgetPassword(email.trim()) { success, message ->
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                if (success) {
+                                    activity?.finish()
+                                }
+                            }
                         }
                     },
+                    enabled = !loading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -225,7 +241,7 @@ fun ForgetPasswordBody() {
                     )
                 ) {
                     Text(
-                        text = "Send Reset Code \u2192",
+                        text = if (loading) "Sending..." else "Send Reset Code \u2192",
                         fontSize = 14.sp,
                         fontWeight = FontWeight.Bold
                     )

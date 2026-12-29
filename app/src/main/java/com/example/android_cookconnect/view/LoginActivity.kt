@@ -1,5 +1,6 @@
 package com.example.android_cookconnect.view
 
+import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.widget.Toast
@@ -39,6 +40,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -46,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -58,6 +61,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.android_cookconnect.R
+import com.example.android_cookconnect.repository.UserRepoImpl
 import com.example.android_cookconnect.view.ui.theme.canvasBg
 import com.example.android_cookconnect.view.ui.theme.cardBorder
 import com.example.android_cookconnect.view.ui.theme.inputBorder
@@ -66,6 +70,7 @@ import com.example.android_cookconnect.view.ui.theme.primaryDark
 import com.example.android_cookconnect.view.ui.theme.textDark
 import com.example.android_cookconnect.view.ui.theme.textMuted
 import com.example.android_cookconnect.view.ui.theme.textSecondary
+import com.example.android_cookconnect.viewmodel.UserViewModel
 
 class LoginActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -80,8 +85,21 @@ class LoginActivity : ComponentActivity() {
 @Composable
 fun LoginBody() {
     val context = LocalContext.current
+    val isPreview = LocalInspectionMode.current
 
-    var email by remember { mutableStateOf("") }
+    val userViewModel = remember(isPreview) {
+        if (isPreview) null else UserViewModel(UserRepoImpl())
+    }
+    val loading = userViewModel?.loading?.observeAsState(initial = false)?.value ?: false
+
+    val sharedPreferences = remember(isPreview) {
+        if (isPreview) null else context.getSharedPreferences("User", Context.MODE_PRIVATE)
+    }
+    val savedEmail = remember(sharedPreferences) {
+        sharedPreferences?.getString("email", "") ?: ""
+    }
+
+    var email by remember { mutableStateOf(savedEmail) }
     var password by remember { mutableStateOf("") }
     var passwordVisible by remember { mutableStateOf(false) }
     var keepLoggedIn by remember { mutableStateOf(true) }
@@ -284,9 +302,24 @@ fun LoginBody() {
                         if (email.isBlank() || password.isBlank()) {
                             Toast.makeText(context, "Please enter email and password", Toast.LENGTH_SHORT).show()
                         } else {
-                            Toast.makeText(context, "Login clicked", Toast.LENGTH_SHORT).show()
+                            val trimmedEmail = email.trim()
+                            userViewModel?.login(trimmedEmail, password) { success, message ->
+                                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                if (success) {
+                                    sharedPreferences?.edit()?.apply {
+                                        if (keepLoggedIn) {
+                                            putString("email", trimmedEmail)
+                                        } else {
+                                            remove("email")
+                                        }
+                                        apply()
+                                    }
+                                    // TODO: Navigate to DashboardActivity once home screen is created
+                                }
+                            }
                         }
                     },
+                    enabled = !loading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -297,7 +330,7 @@ fun LoginBody() {
                     )
                 ) {
                     Text(
-                        text = "Log In  \u2192",
+                        text = if (loading) "Logging in..." else "Log In  \u2192",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
                     )

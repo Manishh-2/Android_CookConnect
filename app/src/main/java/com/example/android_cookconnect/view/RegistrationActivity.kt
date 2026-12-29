@@ -38,6 +38,7 @@ import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.livedata.observeAsState
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -45,6 +46,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalInspectionMode
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -58,6 +60,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.android_cookconnect.R
+import com.example.android_cookconnect.model.UserModel
+import com.example.android_cookconnect.repository.UserRepoImpl
 import com.example.android_cookconnect.view.ui.theme.canvasBg
 import com.example.android_cookconnect.view.ui.theme.cardBorder
 import com.example.android_cookconnect.view.ui.theme.inputBorder
@@ -66,6 +70,7 @@ import com.example.android_cookconnect.view.ui.theme.primaryDark
 import com.example.android_cookconnect.view.ui.theme.textDark
 import com.example.android_cookconnect.view.ui.theme.textMuted
 import com.example.android_cookconnect.view.ui.theme.textSecondary
+import com.example.android_cookconnect.viewmodel.UserViewModel
 
 class RegistrationActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -81,6 +86,12 @@ class RegistrationActivity : ComponentActivity() {
 fun RegistrationBody() {
     val context = LocalContext.current
     val activity = context as? Activity
+    val isPreview = LocalInspectionMode.current
+
+    val userViewModel = remember(isPreview) {
+        if (isPreview) null else UserViewModel(UserRepoImpl())
+    }
+    val loading = userViewModel?.loading?.observeAsState(initial = false)?.value ?: false
 
     var fullName by remember { mutableStateOf("") }
     var email by remember { mutableStateOf("") }
@@ -342,10 +353,30 @@ fun RegistrationBody() {
                                 Toast.makeText(context, "Passwords do not match", Toast.LENGTH_SHORT).show()
                             }
                             else -> {
-                                Toast.makeText(context, "Sign Up clicked", Toast.LENGTH_SHORT).show()
+                                val trimmedEmail = email.trim()
+                                userViewModel?.register(trimmedEmail, password) { success, message, userId ->
+                                    if (success && userId != null) {
+                                        val userModel = UserModel(
+                                            id = userId,
+                                            fullName = fullName.trim(),
+                                            email = trimmedEmail
+                                        )
+                                        userViewModel.addUserToDatabase(userId, userModel) { dbSuccess, dbMessage ->
+                                            Toast.makeText(context, dbMessage, Toast.LENGTH_SHORT).show()
+                                            if (dbSuccess) {
+                                                val intent = Intent(context, LoginActivity::class.java)
+                                                context.startActivity(intent)
+                                                activity?.finish()
+                                            }
+                                        }
+                                    } else {
+                                        Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+                                    }
+                                }
                             }
                         }
                     },
+                    enabled = !loading,
                     modifier = Modifier
                         .fillMaxWidth()
                         .height(48.dp),
@@ -356,7 +387,7 @@ fun RegistrationBody() {
                     )
                 ) {
                     Text(
-                        text = "Sign Up  \u2192",
+                        text = if (loading) "Creating account..." else "Sign Up  \u2192",
                         fontSize = 15.sp,
                         fontWeight = FontWeight.SemiBold
                     )
