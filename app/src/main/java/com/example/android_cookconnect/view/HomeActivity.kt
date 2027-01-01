@@ -200,7 +200,9 @@ fun HomeActivityBody() {
                 1 -> RecipesScreenBody()
                 2 -> ShareScreenBody()
                 3 -> CommunityScreenBody()
-                4 -> ProfileScreenBody()
+                4 -> ProfileScreenBody(
+                    onNewRecipeClick = { selectedIndex = 2 }
+                )
             }
         }
     }
