@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,11 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Star
@@ -104,6 +104,33 @@ fun RecipesScreenBody() {
             meta = "10 mins  \u2022  Shared by Maya Lin",
             ingredients = listOf("acai", "banana", "blueberries", "granola"),
             imageRes = R.drawable.recipe_acai_bowl
+        ),
+        ExploreRecipeItem(
+            title = "One-Pan Herb Garlic Spaghetti",
+            description = "Quick weeknight spaghetti infused with toasted garlic, olive oil, chili flakes, and fresh herbs.",
+            category = "Dinner",
+            rating = "4.9",
+            meta = "15 mins  \u2022  Shared by Manish Maharjan",
+            ingredients = listOf("garlic", "pasta", "spaghetti", "olive oil", "herbs"),
+            imageRes = R.drawable.recipe_herb_spaghetti
+        ),
+        ExploreRecipeItem(
+            title = "Mini Fridge Veggie Fried Rice",
+            description = "Savory leftover rice stir-fried with eggs, carrots, peas, scallions, and soy sauce.",
+            category = "Lunch",
+            rating = "4.9",
+            meta = "18 mins  \u2022  Shared by Aarav Shrestha",
+            ingredients = listOf("rice", "egg", "carrots", "peas", "soy sauce"),
+            imageRes = R.drawable.recipe_fried_rice
+        ),
+        ExploreRecipeItem(
+            title = "Air Fryer Custard French Toast",
+            description = "Golden brioche slices crisped in the air fryer and topped with berries and maple syrup.",
+            category = "Breakfast",
+            rating = "4.8",
+            meta = "10 mins  \u2022  Shared by Manish Maharjan",
+            ingredients = listOf("bread", "egg", "milk", "berries", "syrup"),
+            imageRes = R.drawable.recipe_french_toast
         )
     )
 
@@ -119,194 +146,207 @@ fun RecipesScreenBody() {
         }
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = canvasBg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .background(color = canvasBg),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         // Heading
-        Text(
-            text = "Explore Recipes",
-            fontSize = 24.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Serif,
-            color = textDark
-        )
-        Spacer(modifier = Modifier.height(3.dp))
-        Text(
-            text = "Search by dish name or ingredients you have.",
-            fontSize = 13.sp,
-            fontFamily = FontFamily.Serif,
-            color = textSecondary
-        )
-
-        Spacer(modifier = Modifier.height(14.dp))
+        item {
+            Column {
+                Text(
+                    text = "Explore Recipes",
+                    fontSize = 24.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Serif,
+                    color = textDark
+                )
+                Spacer(modifier = Modifier.height(3.dp))
+                Text(
+                    text = "Search by dish name or ingredients you have.",
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = textSecondary
+                )
+            }
+        }
 
         // Search Input
-        OutlinedTextField(
-            value = searchQuery,
-            onValueChange = { searchQuery = it },
-            placeholder = {
-                Text(
-                    text = "garlic, pasta",
-                    fontFamily = FontFamily.Serif,
-                    color = textMuted
-                )
-            },
-            leadingIcon = {
-                Icon(
-                    imageVector = Icons.Outlined.Search,
-                    contentDescription = "Search recipes",
-                    tint = primaryColor
-                )
-            },
-            singleLine = true,
-            shape = RoundedCornerShape(14.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedContainerColor = Color.White,
-                unfocusedContainerColor = Color.White,
-                focusedBorderColor = primaryColor,
-                unfocusedBorderColor = primaryColor
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
+        item {
+            OutlinedTextField(
+                value = searchQuery,
+                onValueChange = { searchQuery = it },
+                placeholder = {
+                    Text(
+                        text = "garlic, pasta",
+                        fontFamily = FontFamily.Serif,
+                        color = textMuted
+                    )
+                },
+                leadingIcon = {
+                    Icon(
+                        imageVector = Icons.Outlined.Search,
+                        contentDescription = "Search recipes",
+                        tint = primaryColor
+                    )
+                },
+                singleLine = true,
+                shape = RoundedCornerShape(14.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedContainerColor = Color.White,
+                    unfocusedContainerColor = Color.White,
+                    focusedBorderColor = primaryColor,
+                    unfocusedBorderColor = primaryColor
+                ),
+                modifier = Modifier.fillMaxWidth()
+            )
+        }
 
+        // Matched Ingredient Chips
         if (activeIngredients.isNotEmpty()) {
-            Spacer(modifier = Modifier.height(12.dp))
-
-            // Matched Ingredient Chips
-            Row(
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = "Ingredients:",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = textMuted
-                )
-                Spacer(modifier = Modifier.width(8.dp))
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+            item {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    items(activeIngredients) { ingredient ->
-                        Text(
-                            text = "$ingredient \u00D7",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = primaryDark,
-                            modifier = Modifier
-                                .clip(RoundedCornerShape(50))
-                                .background(color = brandSoft)
-                                .clickable {
-                                    activeIngredients = activeIngredients - ingredient
-                                }
-                                .padding(horizontal = 10.dp, vertical = 4.dp)
-                        )
+                    Text(
+                        text = "Ingredients:",
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = textMuted
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        items(activeIngredients) { ingredient ->
+                            Text(
+                                text = "$ingredient \u00D7",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = primaryDark,
+                                modifier = Modifier
+                                    .clip(RoundedCornerShape(50))
+                                    .background(color = brandSoft)
+                                    .clickable {
+                                        activeIngredients = activeIngredients - ingredient
+                                    }
+                                    .padding(horizontal = 10.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(14.dp))
+        // Empty State or Scrollable Recipe Cards
+        if (filteredRecipes.isEmpty()) {
+            item {
+                Text(
+                    text = "No recipes matched \"$searchQuery\".",
+                    fontSize = 14.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = textMuted,
+                    modifier = Modifier.padding(vertical = 24.dp)
+                )
+            }
+        } else {
+            items(filteredRecipes) { recipe ->
+                val isSageBadge = recipe.category == "Lunch"
 
-        // Recipe Cards
-        filteredRecipes.forEach { recipe ->
-            val isSageBadge = recipe.category == "Lunch"
-
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 14.dp)
-                    .clickable {
-                        Toast.makeText(context, recipe.title, Toast.LENGTH_SHORT).show()
-                    },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.White),
-                border = BorderStroke(1.dp, cardBorder)
-            ) {
-                Column {
-                    Image(
-                        painter = painterResource(recipe.imageRes),
-                        contentDescription = recipe.title,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(118.dp)
-                    )
-                    Column(
-                        modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
-                    ) {
-                        Row(
-                            modifier = Modifier.fillMaxWidth(),
-                            horizontalArrangement = Arrangement.SpaceBetween,
-                            verticalAlignment = Alignment.CenterVertically
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable {
+                            Toast.makeText(context, recipe.title, Toast.LENGTH_SHORT).show()
+                        },
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.White),
+                    border = BorderStroke(1.dp, cardBorder)
+                ) {
+                    Column {
+                        Image(
+                            painter = painterResource(recipe.imageRes),
+                            contentDescription = recipe.title,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(118.dp)
+                        )
+                        Column(
+                            modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
                         ) {
-                            Text(
-                                text = recipe.category,
-                                fontSize = 11.sp,
-                                fontWeight = FontWeight.SemiBold,
-                                color = if (isSageBadge) sageText else primaryDark,
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(if (isSageBadge) sageBg else brandSoft)
-                                    .padding(horizontal = 9.dp, vertical = 3.dp)
-                            )
-
                             Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.White)
-                                    .border(1.dp, cardBorder, RoundedCornerShape(50))
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceBetween,
                                 verticalAlignment = Alignment.CenterVertically
                             ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Star,
-                                    contentDescription = "Rating",
-                                    tint = accentAmber,
-                                    modifier = Modifier.size(13.dp)
-                                )
-                                Spacer(modifier = Modifier.width(4.dp))
                                 Text(
-                                    text = recipe.rating,
-                                    fontSize = 12.sp,
+                                    text = recipe.category,
+                                    fontSize = 11.sp,
                                     fontWeight = FontWeight.SemiBold,
-                                    color = accentAmber
+                                    color = if (isSageBadge) sageText else primaryDark,
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(if (isSageBadge) sageBg else brandSoft)
+                                        .padding(horizontal = 9.dp, vertical = 3.dp)
                                 )
+
+                                Row(
+                                    modifier = Modifier
+                                        .clip(RoundedCornerShape(50))
+                                        .background(Color.White)
+                                        .border(1.dp, cardBorder, RoundedCornerShape(50))
+                                        .padding(horizontal = 8.dp, vertical = 3.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Star,
+                                        contentDescription = "Rating",
+                                        tint = accentAmber,
+                                        modifier = Modifier.size(13.dp)
+                                    )
+                                    Spacer(modifier = Modifier.width(4.dp))
+                                    Text(
+                                        text = recipe.rating,
+                                        fontSize = 12.sp,
+                                        fontWeight = FontWeight.SemiBold,
+                                        color = accentAmber
+                                    )
+                                }
                             }
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = recipe.title,
+                                fontSize = 17.sp,
+                                lineHeight = 22.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                color = textDark
+                            )
+
+                            Spacer(modifier = Modifier.height(4.dp))
+
+                            Text(
+                                text = recipe.description,
+                                fontSize = 12.sp,
+                                lineHeight = 18.sp,
+                                fontFamily = FontFamily.Serif,
+                                color = textSecondary
+                            )
+
+                            Spacer(modifier = Modifier.height(6.dp))
+
+                            Text(
+                                text = recipe.meta,
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = textMuted
+                            )
                         }
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = recipe.title,
-                            fontSize = 17.sp,
-                            lineHeight = 22.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = textDark
-                        )
-
-                        Spacer(modifier = Modifier.height(4.dp))
-
-                        Text(
-                            text = recipe.description,
-                            fontSize = 12.sp,
-                            lineHeight = 18.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = textSecondary
-                        )
-
-                        Spacer(modifier = Modifier.height(6.dp))
-
-                        Text(
-                            text = recipe.meta,
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = textMuted
-                        )
                     }
                 }
             }

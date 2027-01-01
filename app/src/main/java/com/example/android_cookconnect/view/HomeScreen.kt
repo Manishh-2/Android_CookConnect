@@ -8,6 +8,7 @@ import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,11 +17,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.rounded.Star
@@ -88,6 +88,13 @@ fun HomeScreenBody(
             rating = "4.9",
             category = "Breakfast",
             imageRes = R.drawable.recipe_acai_bowl
+        ),
+        SampleRecipeItem(
+            title = "Roasted Chickpea Salad",
+            subtitle = "20 mins \u2022 Lunch",
+            rating = "4.7",
+            category = "Lunch",
+            imageRes = R.drawable.recipe_chickpea_salad
         )
     )
 
@@ -105,6 +112,13 @@ fun HomeScreenBody(
             rating = "4.9",
             category = "Lunch",
             imageRes = R.drawable.recipe_fried_rice
+        ),
+        SampleRecipeItem(
+            title = "Air Fryer Custard French Toast",
+            subtitle = "10 mins \u2022 Breakfast \u2022 \u2605 4.8",
+            rating = "4.8",
+            category = "Breakfast",
+            imageRes = R.drawable.recipe_french_toast
         )
     )
 
@@ -114,163 +128,171 @@ fun HomeScreenBody(
         featuredRecipes.filter { it.category == selectedCategory }.ifEmpty { featuredRecipes }
     }
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = canvasBg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 12.dp)
+            .background(color = canvasBg),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Search Bar Trigger
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(14.dp))
-                .background(Color.White)
-                .border(1.dp, inputBorder, RoundedCornerShape(14.dp))
-                .clickable { onSearchClick() }
-                .padding(horizontal = 14.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Outlined.Search,
-                contentDescription = "Search",
-                tint = textMuted,
-                modifier = Modifier.size(18.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
-                text = "Search recipes or ingredients...",
-                fontSize = 13.sp,
-                fontFamily = FontFamily.Serif,
-                color = textMuted
-            )
-        }
-
-        Spacer(modifier = Modifier.height(18.dp))
-
-        // Explore Categories
-        Text(
-            text = "Explore Categories",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Serif,
-            color = textDark
-        )
-        Spacer(modifier = Modifier.height(10.dp))
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            items(categories) { category ->
-                val isSelected = category == selectedCategory
+        item {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.White)
+                    .border(1.dp, inputBorder, RoundedCornerShape(14.dp))
+                    .clickable { onSearchClick() }
+                    .padding(horizontal = 14.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Search,
+                    contentDescription = "Search",
+                    tint = textMuted,
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
                 Text(
-                    text = category,
-                    fontSize = 12.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (isSelected) Color.White else textSecondary,
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(50))
-                        .background(if (isSelected) primaryColor else Color.White)
-                        .border(
-                            width = 1.dp,
-                            color = if (isSelected) primaryColor else cardBorder,
-                            shape = RoundedCornerShape(50)
-                        )
-                        .clickable { selectedCategory = category }
-                        .padding(horizontal = 14.dp, vertical = 7.dp)
+                    text = "Search recipes or ingredients...",
+                    fontSize = 13.sp,
+                    fontFamily = FontFamily.Serif,
+                    color = textMuted
                 )
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
-
-        // Featured Recipes
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Featured Recipes",
-                fontSize = 17.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                color = textDark
-            )
-            Text(
-                text = "See all \u2192",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = primaryDark,
-                modifier = Modifier.clickable { onSeeAllClick() }
-            )
+        // Explore Categories
+        item {
+            Column {
+                Spacer(modifier = Modifier.height(4.dp))
+                Text(
+                    text = "Explore Categories",
+                    fontSize = 17.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Serif,
+                    color = textDark
+                )
+                Spacer(modifier = Modifier.height(10.dp))
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    items(categories) { category ->
+                        val isSelected = category == selectedCategory
+                        Text(
+                            text = category,
+                            fontSize = 12.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            color = if (isSelected) Color.White else textSecondary,
+                            modifier = Modifier
+                                .clip(RoundedCornerShape(50))
+                                .background(if (isSelected) primaryColor else Color.White)
+                                .border(
+                                    width = 1.dp,
+                                    color = if (isSelected) primaryColor else cardBorder,
+                                    shape = RoundedCornerShape(50)
+                                )
+                                .clickable { selectedCategory = category }
+                                .padding(horizontal = 14.dp, vertical = 7.dp)
+                        )
+                    }
+                }
+            }
         }
 
-        Spacer(modifier = Modifier.height(10.dp))
-
-        LazyRow(
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            items(visibleFeatured) { recipe ->
-                Card(
-                    modifier = Modifier
-                        .width(169.dp)
-                        .clickable {
-                            Toast.makeText(context, recipe.title, Toast.LENGTH_SHORT).show()
-                        },
-                    shape = RoundedCornerShape(16.dp),
-                    colors = CardDefaults.cardColors(containerColor = Color.White),
-                    border = BorderStroke(1.dp, cardBorder)
+        // Featured Recipes Section
+        item {
+            Column {
+                Spacer(modifier = Modifier.height(4.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Column {
-                        Image(
-                            painter = painterResource(recipe.imageRes),
-                            contentDescription = recipe.title,
-                            contentScale = ContentScale.Crop,
+                    Text(
+                        text = "Featured Recipes",
+                        fontSize = 17.sp,
+                        fontWeight = FontWeight.Bold,
+                        fontFamily = FontFamily.Serif,
+                        color = textDark
+                    )
+                    Text(
+                        text = "See all \u2192",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        color = primaryDark,
+                        modifier = Modifier.clickable { onSeeAllClick() }
+                    )
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                LazyRow(
+                    horizontalArrangement = Arrangement.spacedBy(12.dp)
+                ) {
+                    items(visibleFeatured) { recipe ->
+                        Card(
                             modifier = Modifier
-                                .fillMaxWidth()
-                                .height(118.dp)
-                        )
-                        Column(
-                            modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                                .width(169.dp)
+                                .clickable {
+                                    Toast.makeText(context, recipe.title, Toast.LENGTH_SHORT).show()
+                                },
+                            shape = RoundedCornerShape(16.dp),
+                            colors = CardDefaults.cardColors(containerColor = Color.White),
+                            border = BorderStroke(1.dp, cardBorder)
                         ) {
-                            Text(
-                                text = recipe.title,
-                                fontSize = 14.sp,
-                                lineHeight = 18.sp,
-                                fontWeight = FontWeight.Bold,
-                                fontFamily = FontFamily.Serif,
-                                color = textDark
-                            )
-                            Spacer(modifier = Modifier.height(4.dp))
-                            Text(
-                                text = recipe.subtitle,
-                                fontSize = 11.sp,
-                                fontFamily = FontFamily.Serif,
-                                color = textMuted
-                            )
-                            Spacer(modifier = Modifier.height(6.dp))
-                            Row(
-                                modifier = Modifier
-                                    .clip(RoundedCornerShape(50))
-                                    .background(Color.White)
-                                    .border(1.dp, cardBorder, RoundedCornerShape(50))
-                                    .padding(horizontal = 8.dp, vertical = 3.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Icon(
-                                    imageVector = Icons.Rounded.Star,
-                                    contentDescription = "Rating",
-                                    tint = accentAmber,
-                                    modifier = Modifier.size(13.dp)
+                            Column {
+                                Image(
+                                    painter = painterResource(recipe.imageRes),
+                                    contentDescription = recipe.title,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .height(118.dp)
                                 )
-                                Spacer(modifier = Modifier.width(4.dp))
-                                Text(
-                                    text = recipe.rating,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = accentAmber
-                                )
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 10.dp)
+                                ) {
+                                    Text(
+                                        text = recipe.title,
+                                        fontSize = 14.sp,
+                                        lineHeight = 18.sp,
+                                        fontWeight = FontWeight.Bold,
+                                        fontFamily = FontFamily.Serif,
+                                        color = textDark
+                                    )
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                    Text(
+                                        text = recipe.subtitle,
+                                        fontSize = 11.sp,
+                                        fontFamily = FontFamily.Serif,
+                                        color = textMuted
+                                    )
+                                    Spacer(modifier = Modifier.height(6.dp))
+                                    Row(
+                                        modifier = Modifier
+                                            .clip(RoundedCornerShape(50))
+                                            .background(Color.White)
+                                            .border(1.dp, cardBorder, RoundedCornerShape(50))
+                                            .padding(horizontal = 8.dp, vertical = 3.dp),
+                                        verticalAlignment = Alignment.CenterVertically
+                                    ) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Star,
+                                            contentDescription = "Rating",
+                                            tint = accentAmber,
+                                            modifier = Modifier.size(13.dp)
+                                        )
+                                        Spacer(modifier = Modifier.width(4.dp))
+                                        Text(
+                                            text = recipe.rating,
+                                            fontSize = 12.sp,
+                                            fontWeight = FontWeight.SemiBold,
+                                            color = accentAmber
+                                        )
+                                    }
+                                }
                             }
                         }
                     }
@@ -278,24 +300,23 @@ fun HomeScreenBody(
             }
         }
 
-        Spacer(modifier = Modifier.height(18.dp))
+        // Quick Student Picks Heading
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = "Quick Student Picks",
+                fontSize = 17.sp,
+                fontWeight = FontWeight.Bold,
+                fontFamily = FontFamily.Serif,
+                color = textDark
+            )
+        }
 
-        // Quick Student Picks
-        Text(
-            text = "Quick Student Picks",
-            fontSize = 17.sp,
-            fontWeight = FontWeight.Bold,
-            fontFamily = FontFamily.Serif,
-            color = textDark
-        )
-
-        Spacer(modifier = Modifier.height(10.dp))
-
-        quickPicks.forEach { recipe ->
+        // Quick Student Picks List
+        items(quickPicks) { recipe ->
             Card(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(bottom = 10.dp)
                     .clickable {
                         Toast.makeText(context, recipe.title, Toast.LENGTH_SHORT).show()
                     },

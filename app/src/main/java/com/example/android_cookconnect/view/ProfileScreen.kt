@@ -9,6 +9,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -17,10 +18,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Text
@@ -69,210 +70,214 @@ fun ProfileScreenBody(
             title = "Air Fryer Custard French Toast",
             meta = "Breakfast \u2022 10 mins \u2022 \u2605 4.8",
             imageRes = R.drawable.recipe_french_toast
+        ),
+        MyRecipeItem(
+            title = "Mini Fridge Veggie Fried Rice",
+            meta = "Lunch \u2022 18 mins \u2022 \u2605 4.9",
+            imageRes = R.drawable.recipe_fried_rice
         )
     )
 
-    Column(
+    LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(color = canvasBg)
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 20.dp, vertical = 14.dp)
+            .background(color = canvasBg),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         // Profile Header Card
-        Card(
-            modifier = Modifier.fillMaxWidth(),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(containerColor = Color.White),
-            border = BorderStroke(1.dp, cardBorder)
-        ) {
-            Column(
-                modifier = Modifier.padding(18.dp)
+        item {
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = Color.White),
+                border = BorderStroke(1.dp, cardBorder)
             ) {
-                Row(
-                    verticalAlignment = Alignment.CenterVertically
+                Column(
+                    modifier = Modifier.padding(18.dp)
                 ) {
-                    Box(
-                        modifier = Modifier
-                            .size(64.dp)
-                            .clip(CircleShape)
-                            .background(color = primaryDark),
-                        contentAlignment = Alignment.Center
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        Text(
-                            text = "M",
-                            fontSize = 26.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = Color.White
-                        )
-                    }
-                    Spacer(modifier = Modifier.width(14.dp))
-                    Column {
-                        Text(
-                            text = "Manish Maharjan",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = textDark
-                        )
-                        Spacer(modifier = Modifier.height(3.dp))
-                        Text(
-                            text = "manish.m@campus.edu",
-                            fontSize = 12.sp,
-                            fontFamily = FontFamily.Serif,
-                            color = textMuted
-                        )
-                    }
-                }
-
-                Spacer(modifier = Modifier.height(14.dp))
-
-                Text(
-                    text = "CS sophomore passionate about quick, budget-friendly dorm recipes using simple pantry staples.",
-                    fontSize = 12.sp,
-                    lineHeight = 18.sp,
-                    fontFamily = FontFamily.Serif,
-                    color = textSecondary
-                )
-
-                Spacer(modifier = Modifier.height(16.dp))
-
-                // Stats Row
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween
-                ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "3",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = textDark
-                        )
-                        Text(
-                            text = "Recipes",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = textMuted
-                        )
+                        Box(
+                            modifier = Modifier
+                                .size(64.dp)
+                                .clip(CircleShape)
+                                .background(color = primaryDark),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "M",
+                                fontSize = 26.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                color = Color.White
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(14.dp))
+                        Column {
+                            Text(
+                                text = "Manish Maharjan",
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                color = textDark
+                            )
+                            Spacer(modifier = Modifier.height(3.dp))
+                            Text(
+                                text = "manish.m@campus.edu",
+                                fontSize = 12.sp,
+                                fontFamily = FontFamily.Serif,
+                                color = textMuted
+                            )
+                        }
                     }
 
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "4.87 \u2605",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = textDark
-                        )
-                        Text(
-                            text = "Avg Rating",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = textMuted
-                        )
-                    }
+                    Spacer(modifier = Modifier.height(14.dp))
 
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text(
-                            text = "142",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.Bold,
-                            fontFamily = FontFamily.Serif,
-                            color = textDark
-                        )
-                        Text(
-                            text = "Saves",
-                            fontSize = 11.sp,
-                            fontWeight = FontWeight.Medium,
-                            color = textMuted
-                        )
-                    }
-                }
+                    Text(
+                        text = "CS sophomore passionate about quick, budget-friendly dorm recipes using simple pantry staples.",
+                        fontSize = 12.sp,
+                        lineHeight = 18.sp,
+                        fontFamily = FontFamily.Serif,
+                        color = textSecondary
+                    )
 
-                Spacer(modifier = Modifier.height(14.dp))
+                    Spacer(modifier = Modifier.height(16.dp))
 
-                // Edit Profile & Log Out Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(color = brandSoft)
-                            .clickable {
-                                Toast.makeText(context, "Edit Profile coming soon", Toast.LENGTH_SHORT).show()
-                            }
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
+                    // Stats Row
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
                     ) {
-                        Text(
-                            text = "Edit Profile",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = primaryDark
-                        )
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "${myRecipes.size}",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                color = textDark
+                            )
+                            Text(
+                                text = "Recipes",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = textMuted
+                            )
+                        }
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "4.87 \u2605",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                color = textDark
+                            )
+                            Text(
+                                text = "Avg Rating",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = textMuted
+                            )
+                        }
+
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(
+                                text = "142",
+                                fontSize = 16.sp,
+                                fontWeight = FontWeight.Bold,
+                                fontFamily = FontFamily.Serif,
+                                color = textDark
+                            )
+                            Text(
+                                text = "Saves",
+                                fontSize = 11.sp,
+                                fontWeight = FontWeight.Medium,
+                                color = textMuted
+                            )
+                        }
                     }
 
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .clip(RoundedCornerShape(10.dp))
-                            .background(Color.White)
-                            .border(1.dp, cardBorder, RoundedCornerShape(10.dp))
-                            .clickable {
-                                Toast.makeText(context, "Log Out clicked", Toast.LENGTH_SHORT).show()
-                            }
-                            .padding(vertical = 10.dp),
-                        contentAlignment = Alignment.Center
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    // Edit Profile & Log Out Buttons
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(10.dp)
                     ) {
-                        Text(
-                            text = "Log Out",
-                            fontSize = 12.sp,
-                            fontWeight = FontWeight.Bold,
-                            color = dangerRed
-                        )
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(color = brandSoft)
+                                .clickable {
+                                    Toast.makeText(context, "Edit Profile coming soon", Toast.LENGTH_SHORT).show()
+                                }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Edit Profile",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = primaryDark
+                            )
+                        }
+
+                        Box(
+                            modifier = Modifier
+                                .weight(1f)
+                                .clip(RoundedCornerShape(10.dp))
+                                .background(Color.White)
+                                .border(1.dp, cardBorder, RoundedCornerShape(10.dp))
+                                .clickable {
+                                    Toast.makeText(context, "Log Out clicked", Toast.LENGTH_SHORT).show()
+                                }
+                                .padding(vertical = 10.dp),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text(
+                                text = "Log Out",
+                                fontSize = 12.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = dangerRed
+                            )
+                        }
                     }
                 }
             }
         }
 
-        Spacer(modifier = Modifier.height(16.dp))
-
         // My Recipes Header
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "My Recipes (${myRecipes.size})",
-                fontSize = 18.sp,
-                fontWeight = FontWeight.Bold,
-                fontFamily = FontFamily.Serif,
-                color = textDark
-            )
-            Text(
-                text = "+ New",
-                fontSize = 12.sp,
-                fontWeight = FontWeight.Bold,
-                color = primaryDark,
-                modifier = Modifier.clickable { onNewRecipeClick() }
-            )
+        item {
+            Spacer(modifier = Modifier.height(4.dp))
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Text(
+                    text = "My Recipes (${myRecipes.size})",
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold,
+                    fontFamily = FontFamily.Serif,
+                    color = textDark
+                )
+                Text(
+                    text = "+ New",
+                    fontSize = 12.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = primaryDark,
+                    modifier = Modifier.clickable { onNewRecipeClick() }
+                )
+            }
         }
 
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // My Recipes List
-        myRecipes.forEach { recipe ->
+        // Scrollable My Recipes List
+        items(myRecipes) { recipe ->
             Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(bottom = 12.dp),
+                modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(14.dp),
                 colors = CardDefaults.cardColors(containerColor = Color.White),
                 border = BorderStroke(1.dp, cardBorder)
